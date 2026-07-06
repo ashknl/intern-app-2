@@ -1,4 +1,4 @@
-name: Build Windows Release
+name: Build Windows Portable
 
 on:
   workflow_dispatch:
@@ -12,23 +12,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 9
-
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: 'pnpm'
+          cache: 'npm'
 
-      - run: pnpm install --frozen-lockfile
+      - run: npm ci
 
-      - run: pnpm build:win
+      - run: npm run build:win
 
       - uses: softprops/action-gh-release@v2
         with:
-          files: release/**/*.exe
+          files: release/*.exe
           tag_name: v${{ github.run_number }}
-          name: Release v${{ github.run_number }}
+          name: Portable Release v${{ github.run_number }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
