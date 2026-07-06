@@ -123,7 +123,7 @@ export default function Login() {
     <div className="flex min-h-screen items-center justify-center bg-muted/30 px-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-              <CardTitle className="text-2xl">App Name</CardTitle>
+              <CardTitle className="text-2xl">PV Documents</CardTitle>
               <CardDescription>Sign in to continue</CardDescription>
         </CardHeader>
         <CardContent>

@@ -2,17 +2,10 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { RouterProvider } from '@tanstack/react-router'
 import { router } from './router'
-import { AuthProvider, useAuth } from '@/lib/auth'
-import Login from '@/pages/Login'
+import { AuthProvider } from '@/lib/auth'
 import './index.css'
 
 function AppContent() {
-  const { isAuthenticated } = useAuth()
-
-  if (!isAuthenticated) {
-    return <Login />
-  }
-
   return <RouterProvider router={router} />
 }
 

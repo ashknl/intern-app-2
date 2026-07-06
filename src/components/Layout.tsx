@@ -13,11 +13,10 @@ import {
     SidebarProvider,
     SidebarTrigger,
 } from './ui/sidebar';
-import { House, FileSpreadsheet } from 'lucide-react';
+import { House } from 'lucide-react';
 
 const navItems = [
     { to: '/' as const, label: 'Home', icon: House },
-    { to: '/dp-extension' as const, label: 'DP Extension', icon: FileSpreadsheet },
 ];
 
 export default function Layout() {

@@ -201,6 +201,40 @@ ipcMain.handle('excel:write', async (_event, args: {
   }
 })
 
+// --- Template download ---
+
+ipcMain.handle('template:download', async () => {
+  try {
+    const templatePath = (() => {
+      const prodPath = path.join(__dirname, 'templates', 'common_data_template.xlsx')
+      const devPath = path.join(process.env.APP_ROOT!, 'src', 'templates', 'common_data_template.xlsx')
+      return fs.existsSync(prodPath) ? prodPath : devPath
+    })()
+
+    if (!fs.existsSync(templatePath)) {
+      return { success: false, error: `Template not found: ${templatePath}` }
+    }
+
+    const folderResult = await dialog.showOpenDialog(win!, {
+      title: 'Select Folder to Save Template',
+      properties: ['openDirectory'],
+    })
+
+    if (folderResult.canceled || folderResult.filePaths.length === 0) {
+      return { success: false, error: 'Folder selection cancelled' }
+    }
+
+    const folderPath = folderResult.filePaths[0]
+    const destPath = path.join(folderPath, 'common_data_template.xlsx')
+
+    fs.copyFileSync(templatePath, destPath)
+
+    return { success: true, filePath: destPath }
+  } catch (err) {
+    return { success: false, error: String(err) }
+  }
+})
+
 // --- Document generation ---
 
 function uniqueFilename(folderPath: string, baseName: string): string {
@@ -254,6 +288,188 @@ ipcMain.handle('document:generate', async (_event, args: { rows: Record<string, 
         })
 
         doc.setData(row)
+        doc.render()
+
+        const buffer = doc.getZip().generate({
+          type: 'nodebuffer',
+          compression: 'DEFLATE',
+        })
+
+        fs.writeFileSync(filePath, buffer)
+        generated++
+      } catch (err) {
+        errors.push(`Row ${row.so_no ?? 'unknown'}: ${String(err)}`)
+      }
+    }
+
+    return {
+      success: true,
+      folder: folderPath,
+      generated,
+      failed: errors.length,
+      errors: errors.length > 0 ? errors : undefined,
+    }
+  } catch (err) {
+    return { success: false, error: String(err) }
+  }
+})
+
+ipcMain.handle('document:generateDpLetter', async (_event, args: Record<string, unknown>) => {
+  try {
+    const templatePath = (() => {
+      const prodPath = path.join(__dirname, 'templates', 'dp_letter_template.docx')
+      const devPath = path.join(process.env.APP_ROOT!, 'src', 'templates', 'dp_letter_template.docx')
+      return fs.existsSync(prodPath) ? prodPath : devPath
+    })()
+
+    if (!fs.existsSync(templatePath)) {
+      return { success: false, error: `Template not found: ${templatePath}` }
+    }
+
+    const folderResult = await dialog.showOpenDialog(win!, {
+      title: 'Select Output Folder',
+      properties: ['openDirectory'],
+    })
+
+    if (folderResult.canceled || folderResult.filePaths.length === 0) {
+      return { success: false, error: 'Folder selection cancelled' }
+    }
+
+    const folderPath = folderResult.filePaths[0]
+    const baseName = `DP_Letter_${args.so_no ?? 'output'}`
+    const filePath = uniqueFilename(folderPath, baseName)
+
+    const templateContent = fs.readFileSync(templatePath)
+    const zip = new PizZip(templateContent)
+    const doc = new Docxtemplater(zip, {
+      paragraphLoop: true,
+      linebreaks: true,
+    })
+
+    doc.setData(args)
+    doc.render()
+
+    const buffer = doc.getZip().generate({
+      type: 'nodebuffer',
+      compression: 'DEFLATE',
+    })
+
+    fs.writeFileSync(filePath, buffer)
+
+    return { success: true, filePath }
+  } catch (err) {
+    return { success: false, error: String(err) }
+  }
+})
+
+ipcMain.handle('document:generateDpApproval', async (_event, args: Record<string, unknown>) => {
+  try {
+    const templatePath = (() => {
+      const prodPath = path.join(__dirname, 'templates', 'dp_approval_template.docx')
+      const devPath = path.join(process.env.APP_ROOT!, 'src', 'templates', 'dp_approval_template.docx')
+      return fs.existsSync(prodPath) ? prodPath : devPath
+    })()
+
+    if (!fs.existsSync(templatePath)) {
+      return { success: false, error: `Template not found: ${templatePath}` }
+    }
+
+    const folderResult = await dialog.showOpenDialog(win!, {
+      title: 'Select Output Folder',
+      properties: ['openDirectory'],
+    })
+
+    if (folderResult.canceled || folderResult.filePaths.length === 0) {
+      return { success: false, error: 'Folder selection cancelled' }
+    }
+
+    const folderPath = folderResult.filePaths[0]
+    const baseName = `DP_Approval_${args.so_no ?? 'output'}`
+    const filePath = uniqueFilename(folderPath, baseName)
+
+    const templateContent = fs.readFileSync(templatePath)
+    const zip = new PizZip(templateContent)
+    const doc = new Docxtemplater(zip, {
+      paragraphLoop: true,
+      linebreaks: true,
+    })
+
+    doc.setData(args)
+    doc.render()
+
+    const buffer = doc.getZip().generate({
+      type: 'nodebuffer',
+      compression: 'DEFLATE',
+    })
+
+    fs.writeFileSync(filePath, buffer)
+
+    return { success: true, filePath }
+  } catch (err) {
+    return { success: false, error: String(err) }
+  }
+})
+
+ipcMain.handle('document:generateDpApprovalBatch', async (_event, args: { rows: Record<string, string>[] }) => {
+  try {
+    const templatePath = (() => {
+      const prodPath = path.join(__dirname, 'templates', 'dp_approval_template.docx')
+      const devPath = path.join(process.env.APP_ROOT!, 'src', 'templates', 'dp_approval_template.docx')
+      return fs.existsSync(prodPath) ? prodPath : devPath
+    })()
+
+    if (!fs.existsSync(templatePath)) {
+      return { success: false, error: `Template not found: ${templatePath}` }
+    }
+
+    const folderResult = await dialog.showOpenDialog(win!, {
+      title: 'Select Output Folder',
+      properties: ['openDirectory'],
+    })
+
+    if (folderResult.canceled || folderResult.filePaths.length === 0) {
+      return { success: false, error: 'Folder selection cancelled' }
+    }
+
+    const folderPath = folderResult.filePaths[0]
+    const templateContent = fs.readFileSync(templatePath)
+    const currentDate = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: '2-digit' })
+    const errors: string[] = []
+    let generated = 0
+
+    for (const row of args.rows) {
+      try {
+        const payload = {
+          so_no: row.so_no ?? '',
+          current_date: currentDate,
+          gemc_no: row.gemc_no ?? '',
+          gemc_date: row.gemc_date ?? '',
+          sap_order_no: row.sap_order_no ?? '',
+          sap_order_date: row.sap_order_date ?? '',
+          supplier_name: row.supplier_name ?? '',
+          item_name: row.item_name ?? '',
+          item_nomenclature: row.item_nomenclature ?? '',
+          qty: row.qty ?? '',
+          unit_rate: row.unit_rate ?? '',
+          total_cost: row.total_cost ?? '',
+          psd: row.psd ?? '',
+          end_use: row.end_use ?? '',
+          p_number: row.p_number ?? '',
+          material_no: row.material_no ?? '',
+          original_dp: row.original_dp ?? '',
+          datasheet_date: row.datasheet_date ?? '',
+        }
+
+        const baseName = `DP_Approval_${row.so_no ?? 'output'}`
+        const filePath = uniqueFilename(folderPath, baseName)
+
+        const zip = new PizZip(templateContent)
+        const doc = new Docxtemplater(zip, {
+          paragraphLoop: true,
+          linebreaks: true,
+        })
+
+        doc.setData(payload)
         doc.render()
 
         const buffer = doc.getZip().generate({
